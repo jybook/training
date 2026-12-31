@@ -6,10 +6,6 @@
 <title>Training tracker</title>
 <meta name="claude:search" content="A personal training tracker for a six-month strength, climbing and walk-run plan. Each day shows a checklist of exercises with editable weights and reps, check-in fields, progression prompts, a simple food log, weigh-ins and step counts. Works like a workout log or fitness journal app, with side tabs on desktop and bottom tabs on a phone.">
 <meta name="theme-color" content="#1f3a5f">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -279,12 +275,12 @@ const PRE={};
 const preT=tk=>JSON.parse(JSON.stringify((PRE[S.plan]||{})[tk]||{}));
 
 const CKF={
- wife:[{k:'waist',l:'Waist (in)',h:'Smallest part, first thing in the morning'},{k:'wt',l:'Weight (avg)',h:'Average of 3–4 morning weigh-ins',auto:'wt'},{k:'rhr',l:'Resting pulse',h:'In bed before getting up'},{k:'pull',l:'Pull-up stage',h:'',auto:'pull',opts:['Stage 1','Stage 2','Stage 3','Stage 4']},{k:'pulln',l:'Pull-up numbers',h:'Longest hang, flexed-arm hang or negatives'},{k:'push',l:'Push-up level',h:'',opts:['Counter','Couch','Floor']},{k:'pushr',l:'Push-up reps',h:'Per set'},{k:'jog',l:'Easy jog (s)',h:'Before breathing gets hard'},{k:'steps',l:'Steps (weekly avg)',h:'',auto:'steps'},{k:'climb',l:'Climbing',h:'How it felt, grades',x:1}],
+ julia:[{k:'waist',l:'Waist (in)',h:'Smallest part, first thing in the morning'},{k:'wt',l:'Weight (avg)',h:'Average of 3–4 morning weigh-ins',auto:'wt'},{k:'rhr',l:'Resting pulse',h:'In bed before getting up'},{k:'pull',l:'Pull-up stage',h:'',auto:'pull',opts:['Stage 1','Stage 2','Stage 3','Stage 4']},{k:'pulln',l:'Pull-up numbers',h:'Longest hang, flexed-arm hang or negatives'},{k:'push',l:'Push-up level',h:'',opts:['Counter','Couch','Floor']},{k:'pushr',l:'Push-up reps',h:'Per set'},{k:'jog',l:'Easy jog (s)',h:'Before breathing gets hard'},{k:'steps',l:'Steps (weekly avg)',h:'',auto:'steps'},{k:'climb',l:'Climbing',h:'How it felt, grades',x:1}],
  husband:[{k:'mile',l:'1-mile walk time',h:'Same treadmill as baseline'},{k:'milep',l:'Pulse after mile walk',h:'Right at the end of the 1-mile walk test'},{k:'waist',l:'Waist (in)',h:'At the navel, first thing in the morning'},{k:'wt',l:'Weight (avg)',h:'Average of 3–4 morning weigh-ins',auto:'wt'},{k:'rhr',l:'Resting pulse',h:'In bed before getting up'},{k:'lp',l:'Leg press',h:'Weight × reps',auto:'ex:lp'},{k:'crow',l:'Seated cable row',h:'Weight × reps',auto:'ex:crow'},{k:'hrdl',l:'Romanian deadlift',h:'Weight × reps',auto:'ex:hrdl'},{k:'pull',l:'Pull-up stage',h:'',auto:'pull',opts:['Stage 1','Stage 2','Stage 3','Stage 4','Stage 5']},{k:'run',l:'Walk-run stage',h:'',auto:'run',opts:['Not started','Stage 1','Stage 2','Stage 3','Stage 4','Stage 5','Stage 6','Stage 7','Stage 8','Stage 9']},{k:'grade',l:'Hardest grade sent',h:''}]
 };
 
 const PLANS={
- wife:{name:'Her plan',who:'Her',start:'2027-01-03',weeks:26,ph:[8,17,26],easy:[8,13,17,22],ex:JX},
+ julia:{name:'Her plan',who:'Her',start:'2027-01-03',weeks:26,ph:[8,17,26],easy:[8,13,17,22],ex:JX},
  husband:{name:'His plan',who:'His',start:'2027-01-10',weeks:25,ph:[7,16,25],easy:[7,12,16,21],ex:HX}
 };
 
@@ -307,7 +303,7 @@ function inPlan(d){const w=weekOf(d);return w>=1&&w<=pl().weeks}
 const isEasy=w=>pl().easy.includes(w);
 const isTestWk=w=>w===1||w===pl().weeks;
 function ckDates(){return [pl().start,...CKD]}
-function ckFor(d){return ckDates().find(c=>diff(d,c)>=0&&diff(d,c)<7)}
+function ckFor(d){const st=pl().start,b=diff(d,st);if(b<0&&b>=-21)return st;return ckDates().find(c=>diff(d,c)>=0&&diff(d,c)<7)}
 
 function gs(it,d){if(it.kind==='st'){const b=S.body[d]||{};return {done:b.steps!=null&&b.steps!=='',t:b.st||1}}if(it.kind==='wt'){const b=S.body[d]||{};return {done:b.wt!=null&&b.wt!=='',t:b.t||1}}if(it.kind==='ck'){const c=S.ck[it.ck]||{};return {done:!!c._done,t:c._done}}return (day(d).items[it.id])||{}}
 function day(d){return S.log[d]||(S.log[d]={items:{},extra:[],tests:{}})}
@@ -322,6 +318,7 @@ function target(k,ph,d){
  const o=S.ov[pk(k)+':'+ph];
  if(base.carry&&base.w==null){const prev=target(k,ph-1,d);const ll=lastLog(k,d);base.w=(ll&&ll.w!=null&&ll.ph===ph-1?ll.w:prev&&prev.w);base.inherited=1}
  if(S.plan==='husband'&&ph===1&&base.wt&&!o&&d){const w=weekOf(d);if(w<=3){base.s=2;base.lo=10;base.hi=10;base.early=1}}
+ if(S.plan==='julia'&&ph===1&&k!=='gstep'&&!o&&d){const w=weekOf(d);if(w<=2&&base.s>2){base.s=2;base.early=1}}
  return o?Object.assign(base,o):base;
 }
 function tgtText(t,easy){
@@ -410,15 +407,15 @@ function itemsFor(d){
  if(S.wrem&&wd!==6)out.push({id:'wt',kind:'wt'});
  if(S.plan==='husband'){const th=peek(add(d,-1));const r=th&&(th.items.run||th.items.firstrun);if(r&&r.done)out.push({id:'nd',kind:'nd'})}
  if(baseMode(d)){baseDay(d,out,t,walk);const L0=peek(d);if(L0)L0.extra.forEach(x=>out.push({id:x.id,kind:'ex',k:x.id,one:x}));stepTail(d,out);return out}
- if(S.plan==='wife'){
+ if(S.plan==='julia'){
   if(wd===0){t('climb','Climbing, just for fun',easy?'Easy week: climb normally, skip your hardest problems.':'No structured training.',{climb:1});walk()}
   if(wd===1){if(test)out.push({id:'t_jHome',kind:'test',t:'jHome'});else{t('warm','Warm-up (5 min)','10 cat-cows, 5 world\'s greatest stretches/side, 20 arm circles, 10 bodyweight squats, 10 glute bridges');['gsq','push','rdl','ohp','dbug','splank','er','stepup','row'].forEach(ex)}
-   const jog=S.jog.wife;t('cardio','Cardio after strength',easy?'Easy week: keep it conversational. 20–30 min steady.':ph===1?'20–30 min steady, moderate'+(jog?'. Add walk-jog intervals (your jog test allowed it).':''):ph===2?'30–40 min steady. Good-weather days: walk-jog 6–8 × (30 s easy jog, 90 s walk), building to 45 s jogs by week 17':'Walk-jog 5–6 × (60 s jog, 90 s walk), building to 90 s. If breathing stays easy, try 2–3 min jogs in the last weeks');walk()}
+   const jog=S.jog.julia;t('cardio','Cardio after strength',easy?'Easy week: keep it conversational. 20–30 min steady.':w<=2?'Weeks 1–2: 15–20 min at an easy, conversational pace':ph===1?'20–30 min steady, moderate'+(jog?'. Add walk-jog intervals (your jog test allowed it).':''):ph===2?'30–40 min steady. Good-weather days: walk-jog 6–8 × (30 s easy jog, 90 s walk), building to 45 s jogs by week 17':'Walk-jog 5–6 × (60 s jog, 90 s walk), building to 90 s. If breathing stays easy, try 2–3 min jogs in the last weeks');walk()}
   if(wd===2||wd===4){t('rower','Rower warm-up','10 min easy');ex('gstep');
-   if(test&&wd===2)out.push({id:'t_jClimbF',kind:'test',t:'jClimbF'});else out.push({id:'pull',kind:'pull'});
-   t('climb','Climbing',easy?'Easy week: climb normally, skip your hardest problems.':'',{climb:1});walk()}
+   if(test&&wd===2)out.push({id:'t_jClimbF',kind:'test',t:'jClimbF'});else if(!(w===1&&wd===4))out.push({id:'pull',kind:'pull'});
+   t('climb','Climbing',easy?'Easy week: climb normally, skip your hardest problems.':wd===4?(w===1?'No pull-up practice this week. ':'')+'Clearly sore from Wednesday? Climb easy today.':'',{climb:1});walk()}
   if(wd===3){t('warm','Warm-up (5 min)','10 cat-cows, 5 world\'s greatest stretches/side, 20 arm circles, 10 bodyweight squats, 10 glute bridges');['kb','lunge','fp','ytw','carry','bird','bridge','coss'].forEach(ex);
-   t('cardio','Cardio after strength',easy?'Easy week: keep it conversational. 20–30 min steady.':ph===1?'20–30 min steady, moderate':ph===2?'Intervals: 10 min easy, then 6 × (1 min hard, 2 min easy)':'Intervals: 10 min easy, then 8 × (1 min hard, 1.5 min easy)');walk()}
+   t('cardio','Cardio after strength',easy?'Easy week: keep it conversational. 20–30 min steady.':w<=2?'Weeks 1–2: 15–20 min at an easy, conversational pace':ph===1?'20–30 min steady, moderate':ph===2?'Intervals: 10 min easy, then 6 × (1 min hard, 2 min easy)':'Intervals: 10 min easy, then 8 × (1 min hard, 1.5 min easy)');walk()}
   if(wd===5){if(test)out.push({id:'t_jJog',kind:'test',t:'jJog'});t('back','Back and mobility routine (10 min)','10 cat-cows, 30 s child\'s pose, 5 thread-the-needle/side, 30 s hip flexor stretch/side, 8 bird dogs/side, 10 glute bridges');t('hmob','High-step mobility (5 min)','Frog stretch 2 × 30–45 s, deep squat hold 2 × 30–60 s, standing knee raise hold 3 × 10 s/side');t('fwalk','Easy walk or bike','20–30 min. This is Friday\'s cardio.')}
   if(wd===6){t('rest','Rest day','Optional easy stroll.',{opt:1})}
  } else {
@@ -453,12 +450,12 @@ function itemsFor(d){
 function stepTail(d,out){if(S.srem&&dow(d)<5&&(d<today()||(d===today()&&new Date().getHours()>=18)))out.push({id:'st',kind:'st'})}
 // ---------- baseline sessions (done in order on any days, then the weekly schedule starts) ----------
 const SESS={
- wife:[{id:'jHome',n:'Home test',tests:['jHome']},{id:'jClimb',n:'Climbing-day test',tests:['jClimb']},{id:'jJog',n:'Jog test',tests:['jJog']}],
+ julia:[{id:'jHome',n:'Home test',tests:['jHome']},{id:'jClimb',n:'Climbing-day test',tests:['jClimb']},{id:'jJog',n:'Jog test',tests:['jJog']}],
  husband:[{id:'hGym1',n:'Gym test 1: legs, pushing, calves',tests:['hGym1']},{id:'hG2',n:'Pull test + gym test 2',tests:['hPull','hGym2']},{id:'hWalk',n:'1-mile walk test + first walk-run',tests:['hWalk']}]
 };
 function sessDate(se){let last=null;for(const tk of se.tests){let f=null;for(const d in S.log){const it=S.log[d].items['t_'+tk];if(it&&it.done&&weekOf(d)<pl().weeks&&(!f||d<f))f=d}if(!f)return null;if(!last||f>last)last=f}return last}
 function baseEnd(){let m=null;for(const se of SESS[S.plan]){const d=sessDate(se);if(!d)return null;if(!m||d>m)m=d}return add(m,1)}
-const restDay=d=>S.plan==='wife'?dow(d)===6:dow(d)>=5;
+const restDay=d=>S.plan==='julia'?dow(d)===6:dow(d)>=5;
 function baseMode(d){if(diff(d,pl().start)<-21||weekOf(d)>=pl().weeks||restDay(d))return false;const be=baseEnd();return !be||d<be}
 function baseRemaining(d){return SESS[S.plan].filter(se=>{const x=sessDate(se);return !x||x>=d})}
 function baseDay(d,out,t,walk){
@@ -467,9 +464,9 @@ function baseDay(d,out,t,walk){
  let cur_=rem.find(se=>L&&se.id===L.bsel)||done[0]||rem[0];
  const nDone=SESS[S.plan].length-rem.length;
  if(!done.includes(cur_)||rem.length>1)out.unshift({id:'bpick',kind:'bpick',rem,sel:cur_.id,n:nDone+1});
- const id=cur_.id,J=S.plan==='wife';
+ const id=cur_.id,J=S.plan==='julia';
  const warmJ='10 cat-cows, 5 world\'s greatest stretches/side, 20 arm circles, 10 bodyweight squats, 10 glute bridges',warmH='3 min easy bike, 10 box squats, 10 glute bridges, 10 arm circles each way, 10 two-leg calf raises';
- if(id==='jHome'){t('warm','Warm-up (5 min)',warmJ);out.push({id:'t_jHome',kind:'test',t:'jHome'});t('cardio','Cardio after the test','20–30 min steady, moderate')}
+ if(id==='jHome'){t('warm','Warm-up (5 min)',warmJ);out.push({id:'t_jHome',kind:'test',t:'jHome'});t('cardio','Cardio after the test','15–20 min at an easy, conversational pace')}
  if(id==='jClimb'){t('rower','Rower warm-up','10 min easy');out.push({id:'t_jClimb',kind:'test',t:'jClimb'});out.push({id:'gstep',kind:'ex',k:'gstep'});t('climb','Climbing','Climb as usual after the test.',{climb:1})}
  if(id==='jJog')out.push({id:'t_jJog',kind:'test',t:'jJog'});
  if(id==='hGym1'){t('warm','Warm-up (5 min)',warmH);out.push({id:'t_hGym1',kind:'test',t:'hGym1'});t('cardio','Elliptical or bike','12–15 min steady, moderate')}
@@ -505,7 +502,7 @@ function render(){
  try{window.claude?.hot?.snapshot(()=>({view,cur}))}catch(e){}
 }
 function pickPlan(){
- $('main').innerHTML='<div class="card"><h2 style="font-size:24px;margin-bottom:6px">Whose plan is this phone for?</h2><p class="small">Each phone keeps its own log. You can switch later under About.</p><div class="row2"><button class="pri" data-p="wife">Her plan</button><button class="pri" data-p="husband">His plan</button></div></div>';
+ $('main').innerHTML='<div class="card"><h2 style="font-size:24px;margin-bottom:6px">Whose plan is this phone for?</h2><p class="small">Each phone keeps its own log. You can switch later under About.</p><div class="row2"><button class="pri" data-p="julia">Her plan</button><button class="pri" data-p="husband">His plan</button></div></div>';
  $('main').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.plan=b.dataset.p;save();if(diff(cur,pl().start)<0)cur=today();render()});
 }
 $('prev').onclick=()=>{cur=add(cur,-1);render()};$('next').onclick=()=>{cur=add(cur,1);render()};$('todayBtn').onclick=()=>{cur=today();render()};
@@ -549,7 +546,7 @@ function card(it){
  if(it.kind==='ex'){
   const t=it.one?it.one:target(it.k,ph,cur);ttl=t.n;
   const alt=t.alt?(w%2?'This week: dead bug 3 × 8/side':'This week: suitcase carry 3 × 30 s/side'):'';
-  sub=esc(alt||tgtText(t,easy))+(t.v?' · '+esc(t.v):'')+(it.one?' <span class="tag">Today only</span>':'');
+  sub=esc(alt||tgtText(t,easy))+(t.v?' · '+esc(t.v):'')+(t.early&&S.plan==='julia'?' <span class="tag">Weeks 1–2: 2 sets</span>':'')+(it.one?' <span class="tag">Today only</span>':'');
   if(isDone&&s.done)sub='Did: '+esc(fmtDid(s,t))+(s.top?' <span class="tag ok">Top of range</span>':'');
   if(!isDone){
    if(!it.one)pr=progPrompt(it.k,t,ph);
@@ -557,7 +554,7 @@ function card(it){
   }
  }
  if(it.kind==='pull'){
-  if(S.plan==='wife'){const st=pullStage(),sg=JPULL[st-1];ttl='Pull-up practice · stage '+st;sub=esc(sg.t)+' <span class="tag">Planned for weeks '+sg.wk+'</span>';
+  if(S.plan==='julia'){const st=pullStage(),sg=JPULL[st-1];ttl='Pull-up practice · stage '+st;sub=esc(sg.t)+' <span class="tag">Planned for weeks '+sg.wk+'</span>';
    if(!isDone){const nx=JPULL[st];if(nx&&w>=nx.from+2)sub+=' <span class="tag acc">Plan expected stage '+(st+1)+' by now. No rush</span>';pr=pullPrompt();body=open.pull?pullForm(s,'Hit the top of this stage\'s sets with good form'):''}}
   else{const st=pullStage(),sg=HPULL[st-1];ttl='Pull-up progression · stage '+st;sub=esc(sg.t)+' · Move on when: '+esc(sg.mv);if(!isDone){pr=pullPrompt();body=open.pull?pullForm(s,'Met the move-on test'):''}}
   if(isDone&&s.done)sub='Stage '+(s.stage||'')+(s.met?' · met the move-on test':'')+(s.note?' · '+esc(s.note):'');
@@ -574,7 +571,7 @@ function card(it){
  if(it.kind==='nd'){ttl='After yesterday\'s run';sub='Anything clearly worse than usual today: feet, ankles or knees?';
   if(!isDone)body='<div class="row2"><button class="ghost" data-nd="ok">No, normal day</button><button class="ghost" data-nd="worse">Yes, clearly worse</button></div>';else sub=s.val==='worse'?'Clearly worse the next day. Repeat or drop back a stage next time.':'Normal the next day.'}
  if(it.kind==='test'){const T0=TESTS[it.t];ttl=T0.n;sub=esc(T0.d);if(T0.opt)sub+=' <span class="tag">Optional</span>';if(it.t==='hWalk'&&weekOf(cur)<pl().weeks)sub+='<div class="prompt">'+esc(readyNow())+'</div>';if(!isDone||open[it.id])body=testForm(it.t,L.tests[it.t]||(weekOf(cur)<pl().weeks?preT(it.t):{}));else sub='Results saved. <a href="#" data-reopen="'+it.id+'">View or edit</a>'}
- if(it.kind==='ck'){ttl=it.ck===pl().start?'Baseline measurements':'Monthly check-in';sub=it.ck===pl().start?'Start-of-plan numbers. Fill in what you can this week.':'Fill these in any day this week.';if(!isDone||open.ck)body=ckForm(it.ck);else sub='Saved. <a href="#" data-reopen="ck">View or edit</a>'}
+ if(it.kind==='ck'){ttl=it.ck===pl().start?'Baseline measurements':'Monthly check-in';sub=it.ck===pl().start?'Start-of-plan numbers, including your waist. Fill in what you can before the plan starts or in week 1.':'Fill these in any day this week.';if(!isDone||open.ck)body=ckForm(it.ck);else sub='Saved. <a href="#" data-reopen="ck">View or edit</a>'}
  if(it.kind==='st'){ttl='Evening step count';if(!isDone){sub='Copy today\'s total from your phone or watch.';body='<div class="fields"><div><label for="stin">Steps</label><input id="stin" inputmode="numeric" data-st="1"></div></div>'}else sub='Logged: '+esc(S.body[cur].steps)+' steps.'}
  if(it.kind==='wt'){ttl='Morning weigh-in';if(!isDone){sub='Before breakfast, after the bathroom. Same scale, same time.';body='<div class="fields"><div><label for="wtin">Weight (lb)</label><input id="wtin" inputmode="decimal" data-wt="1"></div></div>'}else sub='Logged: '+esc(S.body[cur].wt)+' lb. Change it under the Check-ins tab.'}
  if(it.kind==='bpick'){ttl='Baseline workout '+it.n+' of '+SESS[S.plan].length;sub='Do the baseline workouts in any order, on any days. Your regular weekly schedule starts the day after the last one.';body=it.rem.length>1?'<div class="f"><label class="small" for="bsel">Today I\'m doing</label><select id="bsel" data-bsel="1">'+it.rem.map(se=>'<option value="'+se.id+'"'+(se.id===it.sel?' selected':'')+'>'+esc(se.n)+'</option>').join('')+'</select></div>':''}
@@ -637,9 +634,9 @@ function progPrompt(k,t,ph){
  return '<div class="prompt"><b>Ready to move up?</b> '+esc(msg)+'<div class="btns"><button class="pri" data-edit="'+k+'">Update target</button><button class="ghost" data-dismiss="'+k+'">Not yet</button></div></div>';
 }
 function pullPrompt(){
- const l=lastLog('pull',cur),st=pullStage(),max=S.plan==='wife'?4:5;
+ const l=lastLog('pull',cur),st=pullStage(),max=S.plan==='julia'?4:5;
  if(!l||!l.met||l.stage!==st||st>=max||l.dismiss)return'';
- const nx=S.plan==='wife'?JPULL[st].t:HPULL[st].t;
+ const nx=S.plan==='julia'?JPULL[st].t:HPULL[st].t;
  return '<div class="prompt"><b>Ready for stage '+(st+1)+'?</b> Last time you met this stage\'s goal. Next: '+esc(nx)+'<div class="btns"><button class="pri" data-pullup="1">Move to stage '+(st+1)+'</button><button class="ghost" data-dismiss="pull">Not yet</button></div></div>';
 }
 function runStreak(){
@@ -663,7 +660,7 @@ const STEPS={gsq:[15,18,26,30],rdl:[15,30],fp:[15,30],lunge:[15,30],ohp:[5,15],k
 function baseSugs(){
  const out=[],plan=S.plan;
  const res=tk=>{for(const d in S.log){const t=S.log[d].tests[tk];if(t&&weekOf(d)<pl().weeks)return t}return {}};
- if(plan==='wife'){
+ if(plan==='julia'){
   const h=res('jHome'),c=res('jClimb'),j=res('jJog');
   const wtd=(k,easier)=>{const v=h[k];if(!v||num(v.r)==null)return;const r=num(v.r),w=num(v.w);
    if(r>=15||/\+/.test(v.r)){const nx=(STEPS[k]||[]).find(x=>x>(w||0));out.push({k,txt:JX[k].n+': '+v.r+' reps'+(w?' at '+w+' lb':'')+' → '+(nx?'move up to '+nx+' lb':'use the Phase 2 version'),o:nx?{w:nx}:{v:'Phase 2 version: '+(JX[k].ph[1].n||JX[k].n)+', '+JX[k].ph[1].v}})}
@@ -744,13 +741,13 @@ function fillCkAuto(){const ck=ckFor(cur);const v=S.ck[ck]||(S.ck[ck]={});CKF[S.
 function demoState(plan){
  const D=blank();D.plan=plan;D.base[plan]=true;D.wrem=true;
  const L=(d,items)=>{D.log[d]={items,extra:[],tests:{}}};const ok={done:true,t:1};
- if(plan==='wife'){
+ if(plan==='julia'){
   ['2026-12-30','2026-12-31','2027-01-01'].forEach((d,i)=>L(d,{['t_'+['jHome','jClimb','jJog'][i]]:ok}));
   D.log['2026-12-30'].tests.jHome={gsq:{w:'26',r:'12'},rdl:{w:'15',r:'14'},fp:{w:'15',r:'12'}};
   L('2027-01-04',{warm:ok,gsq:{done:true,t:2,w:26,s:3,r:'12,12,12',top:true,ph:1,tw:26},push:{done:true,t:3,s:3,r:'10,9,8',ph:1},rdl:{done:true,t:4,w:15,s:3,r:'10,10,10',top:true,ph:1,tw:15},cardio:ok,walk:ok});
   L('2027-01-05',{rower:ok,pull:{done:true,t:2,met:true,stage:1,note:'15 s hangs felt solid'},climb:ok,walk:ok});
   L('2027-01-06',{warm:ok,kb:{done:true,t:2,w:26,s:3,r:'10,10,10',top:true,ph:1,tw:26},fp:{done:true,t:3,w:15,s:3,r:'10,10,10',top:true,ph:1,tw:15},cardio:ok,walk:ok});
-  D.pull.wife=1;
+  D.pull.julia=1;
  } else {
   ['2027-01-10','2027-01-11','2027-01-12'].forEach((d,i)=>L(d,{['t_'+['hGym1','hPull','hWalk'][i]]:ok}));
   D.log['2027-01-11'].items.t_hGym2=ok;
@@ -762,23 +759,23 @@ function demoState(plan){
   D.ov['husband:lp:1']={w:200};D.ov['husband:inc:1']={w:30};D.ov['husband:crow:1']={w:90};
  }
  // progress: check-ins, baseline tests, weigh-ins, food
- const cds=[plan==='wife'?'2027-01-03':'2027-01-10','2027-01-31','2027-02-28','2027-03-28','2027-04-25'];
- const CK=plan==='wife'?{waist:['33','32.6','32.1','31.8','31.5'],wt:['161.2','159.8','158.5','157.6','156.4'],rhr:['72','70','68','67','65'],pull:['Stage 1','Stage 1','Stage 2','Stage 3','Stage 3'],pulln:['Hang 15 s','Hang 22 s','FAH 8 s','3 s negatives','5 s negatives'],push:['Counter','Counter','Couch','Couch','Floor'],pushr:['12','12','9','10','4'],jog:['30','35','45','60','75'],steps:['6800','7200','7500','7900','8100'],climb:['V1s fine, V2 hard','Callused up','First V2','Two V2s','V3 project']}
+ const cds=[plan==='julia'?'2027-01-03':'2027-01-10','2027-01-31','2027-02-28','2027-03-28','2027-04-25'];
+ const CK=plan==='julia'?{waist:['33','32.6','32.1','31.8','31.5'],wt:['161.2','159.8','158.5','157.6','156.4'],rhr:['72','70','68','67','65'],pull:['Stage 1','Stage 1','Stage 2','Stage 3','Stage 3'],pulln:['Hang 15 s','Hang 22 s','FAH 8 s','3 s negatives','5 s negatives'],push:['Counter','Counter','Couch','Couch','Floor'],pushr:['12','12','9','10','4'],jog:['30','35','45','60','75'],steps:['6800','7200','7500','7900','8100'],climb:['V1s fine, V2 hard','Callused up','First V2','Two V2s','V3 project']}
   :{mile:['15:40','15:05','14:30','14:02','13:40'],milep:['132','128','125','122','120'],waist:['38.5','38','37.6','37.2','36.9'],wt:['190.2','188.4','186.5','185.1','183.6'],rhr:['74','72','70','69','67'],lp:['200 × 12','220 × 10','240 × 10','255 × 9','270 × 10'],crow:['90 × 12','100 × 11','110 × 10','115 × 10','125 × 9'],hrdl:['30 × 12','35 × 10','40 × 10','45 × 9','50 × 8'],pull:['Stage 2','Stage 2','Stage 3','Stage 3','Stage 4'],run:['Not started','Stage 2','Stage 4','Stage 5','Stage 6'],grade:['V0','V0','V1','V1','V2']};
  cds.forEach((d,i)=>{const v={_done:1};for(const k in CK)v[k]=CK[k][i];D.ck[d]=v});
- if(plan==='wife'){const t=D.log['2026-12-30'].tests;t.jHome={gsq:{w:'26',r:'12'},push:{r:'5'},rdl:{w:'15',r:'14'},dbug:{r:'10'},lunge:{r:'12'},ohp:{w:'15',r:'7'},splank:{l:'30',rr:'21'},kb:{r:'15+'},fp:{w:'15',r:'12'},bridge:{r:'15+'},carry:{l:'45',rr:'45'},bird:{r:'10'}};
+ if(plan==='julia'){const t=D.log['2026-12-30'].tests;t.jHome={gsq:{w:'26',r:'12'},push:{r:'5'},rdl:{w:'15',r:'14'},dbug:{r:'10'},lunge:{r:'12'},ohp:{w:'15',r:'7'},splank:{l:'30',rr:'21'},kb:{r:'15+'},fp:{w:'15',r:'12'},bridge:{r:'15+'},carry:{l:'45',rr:'45'},bird:{r:'10'}};
   D.log['2026-12-31'].tests.jClimb={rowp:{r:'150'},hang:{r:'15'},scap:{r:'8'},fah:{r:'6'},neg:{r:'3'}};D.log['2027-01-01'].tests.jJog={jog:{r:'30'},jogp:{r:'168'},rest:{r:'72'},walkp:{r:'132'}}}
  else{D.log['2027-01-10'].tests.hGym1={lp:{w:'200',r:'12'},inc:{w:'30',r:'11'},hrdl:{w:'30',r:'12'},calf:{l:'22',rr:'21'},ss:{l:'12',rr:'12'},lext:{w:'70',r:'12'},ht:{w:'95',r:'12'},hsp:{l:'40',rr:'35'}};
   D.log['2027-01-11'].tests.hPull={hang:{r:'30'},scap:{r:'10'},fah:{r:'12'},neg:{r:'6'}};D.log['2027-01-11'].tests.hGym2={lat:{w:'100',r:'12'},crow:{w:'90',r:'12'},hohp:{w:'25',r:'10'},dbug:{r:'12'},carry:{l:'45',rr:'40'},tib:{r:'20'},bal:{l:'30',rr:'30'},hops:{r:'No'}};
   D.log['2027-01-12'].tests.hWalk={mile:{r:'15:40'},milep:{r:'132'},wrhurt:{r:'Nothing'}}}
- const st=add(plan==='wife'?'2027-01-11':'2027-01-25',-45);for(let i=0;i<=45;i++){const d=add(st,i);D.body[d]={wt:(((plan==='wife'?162.5:191.5)-i*0.045+Math.sin(i*1.7)*0.6)).toFixed(1),steps:String(5800+((i*1373)%3200))}}
+ const st=add(plan==='julia'?'2027-01-11':'2027-01-25',-45);for(let i=0;i<=45;i++){const d=add(st,i);D.body[d]={wt:(((plan==='julia'?162.5:191.5)-i*0.045+Math.sin(i*1.7)*0.6)).toFixed(1),steps:String(5800+((i*1373)%3200))}}
  const FD=[['b','Oatmeal with soy milk',320,6,12],['b','Eggs and toast',380,3,18],['l','Lentil soup',450,14,20],['l','Tuna sandwich',420,4,30],['d','Chicken and rice',650,4,40],['d','Tofu stir-fry',520,7,28],['s','Apple and tahini',250,5,6],['s','Soy yogurt',150,1,7]];
- for(let i=1;i<=21;i++){const d=add(plan==='wife'?'2027-01-11':'2027-01-25',-i);const w=dow(d);const es=[];['b','l','d','s'].forEach((m,j)=>{if(untracked(d,m))return;const f=FD[j*2+(i%2)];es.push({id:'f'+i+m,m,n:f[1],k:f[2]+((i*37)%60)-30,f:f[3],p:f[4]})});if(w!==6||true)D.food[d]=es}
+ for(let i=1;i<=21;i++){const d=add(plan==='julia'?'2027-01-11':'2027-01-25',-i);const w=dow(d);const es=[];['b','l','d','s'].forEach((m,j)=>{if(untracked(d,m))return;const f=FD[j*2+(i%2)];es.push({id:'f'+i+m,m,n:f[1],k:f[2]+((i*37)%60)-30,f:f[3],p:f[4]})});if(w!==6||true)D.food[d]=es}
  D.saved=[{n:'Oatmeal with soy milk',k:320,f:6,p:12,por:'1 bowl'}];
- D.food[plan==='wife'?'2027-01-04':'2027-01-18']=[{id:'d1',m:'b',n:'Oatmeal with soy milk',k:320,f:6,p:12,por:'1 bowl'},{id:'d2',m:'l',n:'Lentil soup',k:450,f:14,p:20},{id:'d3',m:'d',n:'Chicken and rice',k:650,f:4,p:40}];
+ D.food[plan==='julia'?'2027-01-04':'2027-01-18']=[{id:'d1',m:'b',n:'Oatmeal with soy milk',k:320,f:6,p:12,por:'1 bowl'},{id:'d2',m:'l',n:'Lentil soup',k:450,f:14,p:20},{id:'d3',m:'d',n:'Chicken and rice',k:650,f:4,p:40}];
  return D;
 }
-function enterDemo(){save();DEMO=true;S=demoState(S.plan||'wife');save();cur=S.plan==='wife'?'2027-01-11':'2027-01-25';view='today';render()}
+function enterDemo(){save();DEMO=true;S=demoState(S.plan||'julia');save();cur=S.plan==='julia'?'2027-01-11':'2027-01-25';view='today';render()}
 function exitDemo(){DEMO=false;load();cur=today();view='today';render()}
 // ---------- celebrations ----------
 const isGoal=i=>!i.opt&&!['nd','bpick','wt','st','ck','base'].includes(i.kind)&&!(i.kind==='test'&&TESTS[i.t]&&TESTS[i.t].opt);
@@ -858,8 +855,8 @@ function vCk(){
   return '<div class="tile card"><div class="ttl">'+esc(f.l)+'</div><div style="display:flex;gap:8px;align-items:baseline"><b style="font-size:26px">'+(last?esc(fv(f.k,last.v)):'–')+'</b>'+(ch!=null?'<span class="small">'+(ch>0?'+':ch<0?'−':'±')+esc(fv(f.k,Math.abs(ch)))+' since '+(first.i===0?'baseline':'first check-in')+'</span>':'')+'</div>'+body+'</div>'};
  let h='<div class="tiles" id="tiles" tabindex="0" aria-label="Check-in charts">'+NF.map(tile).join('')+'</div><div class="row2" style="margin:0 0 12px"><button class="ghost" id="tprev" aria-label="Previous chart">‹ Previous</button><button class="ghost" id="tnext" aria-label="Next chart">Next ›</button></div><div class="card scroll"><table><thead><tr><th class="name">Measure</th>'+dts.map((d,i)=>'<th>'+(i===0?'Baseline':nice(d).slice(5))+'</th>').join('')+'</tr></thead><tbody>'+F.map(f=>'<tr><td class="name">'+esc(f.l)+'</td>'+dts.map(d=>'<td>'+esc((S.ck[d]||{})[f.k]??'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  // tests
- const tk=S.plan==='wife'?['jHome','jClimb','jJog']:['hGym1','hPull','hGym2','hWalk'];
- const fin=S.plan==='wife'?{jClimb:'jClimbF'}:{};
+ const tk=S.plan==='julia'?['jHome','jClimb','jJog']:['hGym1','hPull','hGym2','hWalk'];
+ const fin=S.plan==='julia'?{jClimb:'jClimbF'}:{};
  const res=(t,first)=>{for(const d in S.log){const x=S.log[d].tests[t];const wk=weekOf(d);if(x&&(first?wk<pl().weeks:wk===pl().weeks))return x}return null};
  const fmt=v=>!v?'':[v.w!=null&&v.w!==''?v.w+' lb':'',v.r??'',v.l||v.rr?(v.l??'–')+' / '+(v.rr??'–'):''].filter(Boolean).join(' × ');
  h+='<h2 style="font-size:20px;margin:20px 0 8px">Baseline vs final tests</h2>';
@@ -879,15 +876,15 @@ function vCk(){
 let exPh=null;
 function vEx(){
  const w=Math.min(Math.max(weekOf(cur),1),pl().weeks),ph=exPh||phaseOf(w),hid=S.hidden[S.plan]||{};
- const groups=S.plan==='wife'?[['Monday · Workout A',['gsq','push','rdl','ohp','dbug','splank','er','stepup','row'],1],['Tuesday and Thursday · before climbing',['gstep'],2],['Wednesday · Workout B',['kb','lunge','fp','ytw','carry','bird','bridge','coss'],3]]:[['Monday · Workout A',['lp','abd','hrdl','inc','calf','hsp','her'],1],['Wednesday · Workout B',['ss','crow','ht','hohp','lext','core'],3]];
+ const groups=S.plan==='julia'?[['Monday · Workout A',['gsq','push','rdl','ohp','dbug','splank','er','stepup','row'],1],['Tuesday and Thursday · before climbing',['gstep'],2],['Wednesday · Workout B',['kb','lunge','fp','ytw','carry','bird','bridge','coss'],3]]:[['Monday · Workout A',['lp','abd','hrdl','inc','calf','hsp','her'],1],['Wednesday · Workout B',['ss','crow','ht','hohp','lext','core'],3]];
  const C=S.custom[S.plan]||{};
- const WU=S.plan==='wife'?[['10','Cat-cow'],['5 per side',"World's greatest stretch"],['20','Arm circles'],['10','Bodyweight squat'],['10','Glute bridge']]:[['3 min','Easy bike'],['10','Box squat'],['10','Glute bridge'],['10 each way','Arm circles'],['10 two-leg','Calf raises']];
+ const WU=S.plan==='julia'?[['10','Cat-cow'],['5 per side',"World's greatest stretch"],['20','Arm circles'],['10','Bodyweight squat'],['10','Glute bridge']]:[['3 min','Easy bike'],['10','Box squat'],['10','Glute bridge'],['10 each way','Arm circles'],['10 two-leg','Calf raises']];
  const wuh='<div class="sect">Warm-up · both strength days (5 min)</div><div class="card">'+WU.map(([n,x])=>'<div class="wu"><span class="ttl">'+ttlH(x)+'</span><span class="tgt">'+esc(n)+'</span></div>').join('')+'</div>';
  let h='<div class="row2" style="margin-top:0">'+[1,2,3].map(p=>'<button class="'+(p===ph?'pri':'ghost')+'" data-ph="'+p+'">Phase '+p+'</button>').join('')+'</div>';
  // stages
- const ps=pullStage(),rs=runSt(),pmax=S.plan==='wife'?4:5;
+ const ps=pullStage(),rs=runSt(),pmax=S.plan==='julia'?4:5;
  h+=wuh;
- h+='<div class="sect">Stages</div><div class="card"><div class="ttl">'+ttlH('Pull-ups','Pull-ups · stage '+ps)+'</div><div class="tgt">'+esc(S.plan==='wife'?JPULL[Math.min(ps,4)-1].t:HPULL[ps-1].t)+'</div>'+(ps>=pmax?'<p class="small" style="margin:8px 0 0">'+(S.plan==='wife'?'This is the last practice stage. Next comes the full pull-up test in week 26 (Jun 29).':'This is the last stage: keep adding reps.')+'</p>':'')+'<div class="row2"><button class="ghost" data-ps="-1"'+(ps<=1?' disabled':'')+'>Stage down</button><button class="ghost" data-ps="1"'+(ps>=pmax?' disabled':'')+'>Stage up</button></div></div>';
+ h+='<div class="sect">Stages</div><div class="card"><div class="ttl">'+ttlH('Pull-ups','Pull-ups · stage '+ps)+'</div><div class="tgt">'+esc(S.plan==='julia'?JPULL[Math.min(ps,4)-1].t:HPULL[ps-1].t)+'</div>'+(ps>=pmax?'<p class="small" style="margin:8px 0 0">'+(S.plan==='julia'?'This is the last practice stage. Next comes the full pull-up test in week 26 (Jun 29).':'This is the last stage: keep adding reps.')+'</p>':'')+'<div class="row2"><button class="ghost" data-ps="-1"'+(ps<=1?' disabled':'')+'>Stage down</button><button class="ghost" data-ps="1"'+(ps>=pmax?' disabled':'')+'>Stage up</button></div></div>';
  if(S.plan==='husband')h+='<div class="card"><div class="ttl">Walk-run · '+(rs.stage?'stage '+rs.stage:'not started (incline walking)')+'</div><div class="tgt">'+esc(rs.stage?RUN[rs.stage]:'Starts once the readiness tests pass')+'. Move up after 1 good Thursday at stages 1–3, 2 from stage 4.</div><div class="row2"><button class="ghost" data-rs="-1"'+(rs.stage<=0?' disabled':'')+'>Stage down</button><button class="ghost" data-rs="1"'+(rs.stage>=9?' disabled':'')+'>Stage up</button></div></div>';
  groups.forEach(([g,ks,wd])=>{
   const all=ks.concat(C[wd]||[]);
@@ -900,7 +897,7 @@ function vEx(){
  m.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{exPh=Number(b.dataset.ph);render()});
  m.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>editEx(b.dataset.ed,ph));
  m.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{const H=S.hidden[S.plan]||(S.hidden[S.plan]={});const k=b.dataset.hide;if(H[k])delete H[k];else H[k]=true;save();render()});
- m.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{S.pull[S.plan]=Math.min(S.plan==='wife'?4:5,Math.max(1,ps+Number(b.dataset.ps)));save();render()});
+ m.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{S.pull[S.plan]=Math.min(S.plan==='julia'?4:5,Math.max(1,ps+Number(b.dataset.ps)));save();render()});
  m.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{S.run[S.plan]={stage:Math.min(9,Math.max(0,rs.stage+Number(b.dataset.rs))),since:today()};save();render()});
  $('addr').onclick=()=>addDialog(false);
 }
@@ -985,14 +982,15 @@ function vBody(){
 // ---------- ABOUT ----------
 let dl=null;
 function vAbout(){
- const p=pl(),J=S.plan==='wife';
+ const p=pl(),J=S.plan==='julia';
  const end=add(p.start,p.weeks*7-1);
  const ph=[[1,p.ph[0]],[p.ph[0]+1,p.ph[1]],[p.ph[1]+1,p.ph[2]]].map((r,i)=>'<tr><td class="name">Phase '+(i+1)+' · '+['Foundation','Build',J?'Strength and speed':'Strength and endurance'][i]+'</td><td>Weeks '+r[0]+'–'+r[1]+'</td><td>'+nice(add(p.start,(r[0]-1)*7)).slice(5)+' – '+nice(add(p.start,r[1]*7-1)).slice(5)+'</td></tr>').join('');
  let h='<div class="card"><h2 style="font-size:22px;margin-bottom:4px">'+esc(p.name)+'</h2><p class="small">'+nice(p.start)+' to '+nice(end)+', 2027 · '+p.weeks+' weeks</p><table><tbody>'+ph+'</tbody></table>';
  h+='<p><b>Easy weeks</b> (half the sets'+(J?', conversational cardio':', run one stage lower')+'): '+p.easy.map(w=>'week '+w+' ('+nice(add(p.start,(w-1)*7)).slice(5)+')').join(', ')+'. Week '+p.weeks+' is a test week.</p>';
+ if(J)h+='<p><b>Easing in (weeks 1–2):</b> 2 sets instead of 3 on strength days, 15–20 min of easy cardio after strength, and no pull-up practice on Thursday of week 1. If Wednesday leaves you clearly sore, climb easy on Thursday.</p>';
  h+='<p><b>Check-ins:</b> '+ckDates().map(d=>nice(d).slice(5)).join(', ')+'. At most one change after each one.</p>';
  h+='<p><b>Moving up:</b> '+(J?'once every set reaches the top of the range with good form and 1–2 reps in reserve, add reps, slow the lowering, or switch to the harder variation. Before going from 15 to 30 lb dumbbells, use 3 s lowering or 12–15 reps first.':'double progression. When every set reaches the top of the range with 1–2 reps in reserve, raise the weight by the smallest step and restart at the bottom of the range. Walk-run: 1 good Thursday to move up at stages 1–3, 2 from stage 4.')+'</p>';
- h+='<details><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Calorie and protein targets (reference only)</summary><p>'+(J?'Estimated maintenance about 1,850–2,000 calories a day. Plan target about 1,600–1,700 on home and rest days and 1,800–1,900 on climbing days (average about 1,735). Protein about 100 g a day; calcium 1,000 mg.':'Estimated maintenance about 2,400–2,550 calories a day. Plan target about 2,100 Sunday–Thursday and 2,000 Friday–Saturday. Protein about 140 g a day.')+' The food log doesn\'t compare against these.</p></details>';
+ h+='<details><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Calorie and protein targets (reference only)</summary><p>'+(J?'Estimated maintenance about 1,850–2,000 calories a day. Plan target about 1,600–1,700 on home and rest days and 1,800–1,900 on climbing days (average about 1,735). Protein about 85–95 g a day; calcium 1,000 mg.':'Estimated maintenance about 2,400–2,550 calories a day. Plan target about 2,100 Sunday–Thursday and 2,000 Friday–Saturday. Protein about 140 g a day.')+' The food log doesn\'t compare against these.</p></details>';
  h+='<details><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Safety notes</summary><ul>'+(J?'<li>Fingers: stop climbing for the day with sharp pain at the base of a finger or a pop.</li><li>Elbows and shoulders: pain lasting more than a few days means fewer hard climbs and no pull-up practice for a week.</li><li>Back: pain that worsens week to week, spreads down a leg, or comes with numbness or tingling is a reason to see a doctor.</li><li>Asthma: warm up 10+ min; stop if wheezing doesn\'t settle.</li>':'<li>Feet and ankles: pain at one bony spot that hurts to press, pain that worsens during a run, or limping means stopping running and seeing a doctor.</li><li>Knees: swelling, locking or giving way means stopping leg work that hurts and getting it checked.</li><li>Fingers: sharp pain at a finger base or a pop means stopping climbing for the day.</li><li>Flares: drop to the easy-week version until back to usual. Not a failure.</li>')+'<li>Unusually tired, sleeping badly, or resting pulse 5+ beats above normal for several days: take an easy week early.</li></ul></details></div>';
  h+='<div class="card"><label class="sw"><span><b>Morning weigh-in reminder</b><br><span class="small">Puts a weigh-in box at the top of Today until you enter your weight. Skips Saturdays.</span></span><input type="checkbox" role="switch" id="wrem"'+(S.wrem?' checked':'')+'><i></i></label><label class="sw" style="margin-top:12px"><span><b>Evening step reminder</b><br><span class="small">From 6 pm, adds a steps box at the end of Today until you enter the day\'s count. Skips Friday and Saturday; you can still add those under Check-ins.</span></span><input type="checkbox" role="switch" id="srem"'+(S.srem?' checked':'')+'><i></i></label></div>';
  h+='<div class="card"><h2 style="font-size:20px;margin-bottom:6px">Backup</h2><p class="small">Everything is stored on this device only. Send yourself a backup now and then; restoring it on another device or browser brings everything back.'+(S.lastBackup?' Last backup: '+nice(S.lastBackup)+'.':'')+'</p><div class="row2"><button class="pri" id="bshare">Send backup (email)</button><button class="ghost" id="bdl" hidden>Download file</button><button class="ghost" id="bcopy">Copy backup text</button></div><div class="f"><label class="small">Restore from a backup file</label><input type="file" id="bfile" accept=".json,application/json,text/plain"></div><details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Or paste backup text</summary><textarea id="bpaste" rows="4"></textarea><div class="row2"><button class="ghost" id="bpgo">Restore pasted text</button></div></details><p class="small" id="bmsg" role="status"></p></div>';
@@ -1011,12 +1009,10 @@ function vAbout(){
  };
  if(dl){$('bdl').hidden=false;$('bdl').onclick=async()=>{try{await dl.save({filename:fname,data:data()});mark();msg('Saved.')}catch(e){msg('Download was declined.')}}}
  $('bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(data());mark();msg('Copied. Paste it into an email to yourself.')}catch(e){$('bpaste').value=data();$('bpaste').closest('details').open=true;msg('Couldn\'t copy automatically. The text is in the box below; select it and copy.')}};
- // Backups from older versions may use a different key for her plan: rename it to 'wife'.
-const migPlan=t=>{try{const p=JSON.parse(t).plan;if(p&&!PLANS[p]){const q=p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');t=t.replace(new RegExp('"'+q+'(?=[":])','g'),'"wife')}}catch(e){}return t};
-const restore=txt=>{try{const o=JSON.parse(migPlan(txt));if(!o||typeof o!=='object'||!o.log)throw 0;modal('<h2>Replace everything on this device?</h2><p>The backup replaces all logs on this device. This can\'t be undone.</p><div class="row2"><button class="pri" id="rok">Replace</button><button class="ghost" id="rno">Cancel</button></div>',ov=>{ov.querySelector('#rno').onclick=()=>ov.remove();ov.querySelector('#rok').onclick=()=>{S=Object.assign(blank(),o);if(!S.plan)S.plan=J?'wife':'husband';save();ov.remove();view='today';render()}})}catch(e){msg('That doesn\'t look like a backup from this app.')}};
+ const restore=txt=>{try{const o=JSON.parse(txt);if(!o||typeof o!=='object'||!o.log)throw 0;modal('<h2>Replace everything on this device?</h2><p>The backup replaces all logs on this device. This can\'t be undone.</p><div class="row2"><button class="pri" id="rok">Replace</button><button class="ghost" id="rno">Cancel</button></div>',ov=>{ov.querySelector('#rno').onclick=()=>ov.remove();ov.querySelector('#rok').onclick=()=>{S=Object.assign(blank(),o);if(!S.plan)S.plan=J?'julia':'husband';save();ov.remove();view='today';render()}})}catch(e){msg('That doesn\'t look like a backup from this app.')}};
  $('bfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)};
  $('bpgo').onclick=()=>restore($('bpaste').value);
- $('swp').onclick=()=>{if(DEMO){S=demoState(J?'husband':'wife');save();cur=J?'2027-01-25':'2027-01-11';view='today';render();return}save();load(J?'husband':'wife');save();render()};
+ $('swp').onclick=()=>{if(DEMO){S=demoState(J?'husband':'julia');save();cur=J?'2027-01-25':'2027-01-11';view='today';render();return}save();load(J?'husband':'julia');save();render()};
 }
 
 // prefill known results
@@ -1030,6 +1026,5 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 addEventListener('storage',e=>{if(e.key&&e.key.startsWith(KEY)){load(S.plan);render()}});
 }
 </script>
-<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
